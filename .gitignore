@@ -1,0 +1,10 @@
+**/__pycache__
+venv
+dist
+debian/piaware-sdl/
+debian/.debhelper/
+debian/files
+debian/*.substvars
+debian/*.debhelper
+debian/*.debhelper.log
+debian/debhelper-build-stamp

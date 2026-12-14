@@ -1,0 +1,46 @@
+#!/bin/sh
+set -e
+
+case "$1" in
+    configure)
+        if ! getent group piaware-sdl >/dev/null; then
+            addgroup --system piaware-sdl
+        fi
+        if ! getent passwd piaware-sdl >/dev/null; then
+            adduser --system --no-create-home --ingroup piaware-sdl \
+                    --home /opt/piaware-sdl --shell /usr/sbin/nologin \
+                    --gecos "piaware-sdl service" piaware-sdl
+        fi
+
+        # Display and touchscreen groups: only add the ones that exist.
+        for grp in video render input tty; do
+            if getent group "$grp" >/dev/null; then
+                adduser piaware-sdl "$grp" >/dev/null 2>&1 || true
+            fi
+        done
+
+        # Config is readable by the service user, not by everyone.
+        if [ -d /etc/piaware-sdl ]; then
+            chown root:piaware-sdl /etc/piaware-sdl
+            chmod 0750 /etc/piaware-sdl
+        fi
+        for f in /etc/piaware-sdl/piaware-sdl.yaml; do
+            if [ -f "$f" ]; then
+                chown root:piaware-sdl "$f"
+                chmod 0640 "$f"
+            fi
+        done
+
+        # Free the console for KMSDRM. SSH sessions are not on tty1.
+        if command -v systemctl >/dev/null 2>&1; then
+            systemctl disable --now getty@tty1.service >/dev/null 2>&1 || true
+        fi
+        ;;
+
+    abort-upgrade|abort-remove|abort-deconfigure)
+        ;;
+esac
+
+#DEBHELPER#
+
+exit 0

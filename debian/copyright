@@ -1,0 +1,39 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: piaware_sdl
+Source: https://github.com/GeoffWilliams/piaware_sdl
+Comment:
+ The binary package contains this program and the public-domain Natural
+ Earth files only. pygame (LGPL-2.1 or later) and PyYAML (MIT/Expat) are
+ not included; Depends pulls in python3-pygame and python3-yaml, and
+ Raspberry Pi OS carries their source and copyright notices. Photographs
+ and fonts are not included.
+
+Files: *
+Copyright: 2026 Geoff Williams <geoff@declarativesystems.com>
+License: GPL-3+
+
+Files: src/land.dat src/places.dat
+Copyright: Natural Earth
+License: public-domain
+ Natural Earth vector data, quantized for this display.
+ Land polygons are the 1:50,000,000 set. Towns are populated places
+ of at least 20,000 people from the 1:10,000,000 set.
+ https://www.naturalearthdata.com/
+ The data is in the public domain.
+
+License: GPL-3+
+ This program is free software: you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation, either version 3 of the License, or
+ (at your option) any later version.
+ .
+ This package is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ GNU General Public License for more details.
+ .
+ You should have received a copy of the GNU General Public License
+ along with this program. If not, see <https://www.gnu.org/licenses/>.
+ .
+ On Debian systems, the complete text of the GNU General Public
+ License version 3 can be found in "/usr/share/common-licenses/GPL-3".

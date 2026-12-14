@@ -1,0 +1,48 @@
+# Settings for the ADS-B radar.
+# Installed as /etc/piaware-sdl/piaware-sdl.yaml. The service starts piaware-sdl.py with
+# this path. Package upgrades keep your edits.
+
+# Path or URL of dump1090-fa's aircraft.json.
+source: /run/dump1090-fa/aircraft.json
+
+# Receiver position if PiAware has not been told it. Quote it: "-33.82,151.19"
+# Leave empty to read it from receiver.json.
+site:
+
+# Initial range in nautical miles. One of 10, 20, 40, 80, 150, 250.
+range: 80
+
+fps: 30
+
+# Run in a window instead of taking over the display.
+windowed: false
+
+# Window size when windowed is true.
+size: 720
+
+# KMSDRM connector index, if SDL picks the wrong HDMI port. Otherwise empty.
+connector:
+
+# Hide callsign labels on the radar.
+no_labels: false
+
+# Replace the radar with a picture when an aircraft is overhead.
+no_overhead: false
+
+# How close counts as overhead. 100, 100m or 1km.
+overhead_range: 100m
+
+# How long that picture stays up. 60, 90s or 1m.
+# If the aircraft is still inside overhead_range when this ends, the picture
+# stays until it leaves.
+overhead_time: 1m
+
+# How long the first aircraft stays up before a larger one nearby can replace
+# it. The replacement then stays for overhead_time. 10, 10s or 1m.
+overhead_min_time: 10s
+
+# Sent with photograph requests so the photo site can reach you.
+photo_contact: https://flightaware.com/adsb/piaware/
+
+# Type photographs and airline logos. Created on first use, kept across upgrades.
+cache_dir: /var/lib/piaware-sdl/photos

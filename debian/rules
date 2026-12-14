@@ -1,0 +1,63 @@
+#!/usr/bin/make -f
+# Installs the application under /opt/piaware-sdl/app and a small virtualenv
+# under /opt/piaware-sdl/venv. The venv is only a launcher onto the system
+# interpreter: it is created with --system-site-packages and --without-pip,
+# and nothing from PyPI is installed into it.
+#
+# pygame (LGPL-2.1-or-later) and PyYAML (MIT) stay Debian's python3-pygame
+# and python3-yaml. Bundling the PyYAML wheel would ship a compiled _yaml
+# extension without its C source, which GPL-3 does not allow. Raspberry Pi OS
+# already carries the source and the copyright notices for both packages.
+
+export DH_VERBOSE = 1
+
+PREFIX := /opt/piaware-sdl
+VENV   := $(PREFIX)/venv
+APPDIR := $(PREFIX)/app
+DEST   := debian/piaware-sdl
+
+%:
+	dh $@
+
+# We bundle our own virtualenv; the default build system has nothing to do.
+override_dh_auto_build:
+
+override_dh_auto_test:
+
+override_dh_auto_install:
+	# --- application code ---
+	install -d $(DEST)$(APPDIR)
+	cp -a src $(DEST)$(APPDIR)/
+	find $(DEST)$(APPDIR) -name '__pycache__' -type d -prune -exec rm -rf {} +
+	find $(DEST)$(APPDIR) -name '*.py[co]' -delete
+	install -m 0644 LICENSE $(DEST)$(PREFIX)/LICENSE
+
+	# --- virtualenv (system python3, system pygame, system PyYAML) ---
+	python3 -m venv --system-site-packages --without-pip $(DEST)$(VENV)
+	# Activation helpers are CPython scripts. The service uses the python
+	# symlink only, so they are not shipped.
+	rm -f $(DEST)$(VENV)/bin/activate $(DEST)$(VENV)/bin/activate.csh \
+	      $(DEST)$(VENV)/bin/activate.fish $(DEST)$(VENV)/bin/Activate.ps1 \
+	      $(DEST)$(VENV)/.gitignore
+
+	# pyvenv.cfg records the staging path. Rewrite it to the on-target path.
+	sed -i 's|$(CURDIR)/$(DEST)$(VENV)|$(VENV)|g' $(DEST)$(VENV)/pyvenv.cfg
+
+	# --- config (anything in /etc is a conffile automatically) ---
+	install -d $(DEST)/etc/piaware-sdl
+	install -m 0644 config/piaware-sdl.yaml $(DEST)/etc/piaware-sdl/piaware-sdl.yaml
+
+# The venv is a launcher onto the system interpreter. Leave it out of
+# shlibdeps, strip, and dwz.
+override_dh_shlibdeps:
+	dh_shlibdeps -X$(PREFIX)
+
+override_dh_strip:
+	dh_strip -X$(PREFIX)
+
+override_dh_strip_nondeterminism:
+	dh_strip_nondeterminism -X$(PREFIX)
+
+override_dh_makeshlibs:
+
+override_dh_dwz:

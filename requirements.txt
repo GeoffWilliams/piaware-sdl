@@ -1,0 +1,4 @@
+# Not installed by the .deb. pygame and PyYAML come from Debian
+# (python3-pygame, python3-yaml), which keeps their licence notices and
+# source out of this package. This pin is only for a local virtualenv.
+PyYAML==6.0.3
